@@ -17,6 +17,9 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    inputs.file(layout.settingsDirectory.file("../gradle-completion.bash.template"))
+        .withPropertyName("bashTemplate")
+        .withPathSensitivity(PathSensitivity.NONE)
     testLogging {
         events("passed", "skipped", "failed")
         showStandardStreams = true

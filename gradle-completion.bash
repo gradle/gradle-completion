@@ -75,11 +75,23 @@ __gradle-generate-script-cache() {
     fi
 }
 
+# Sets COMPREPLY to the lines of stdin that start with $1.
+# Callers pass the lines in a quoted heredoc, so bash expands nothing in them.
+__gradle-complete-lines() {
+    local line
+    COMPREPLY=()
+    while IFS= read -r line; do
+        [[ "$line" == "$1"* ]] && COMPREPLY+=( "$line" )
+    done
+    return 0
+}
+
 __gradle-long-options() {
     local cur
     _get_comp_words_by_ref -n : cur
 
-    local args="--build-cache                  - Enables the Gradle build cache. Gradle will try to reuse outputs from previous builds. 
+    __gradle-complete-lines "$cur" <<'GRADLE_COMPLETION_LINES'
+--build-cache                  - Enables the Gradle build cache. Gradle will try to reuse outputs from previous builds. 
 --configuration-cache          - Enables the configuration cache. Gradle will try to reuse the build configuration from previous builds. 
 --configuration-cache-problems - Configures how the configuration cache handles problems (fail or warn). Supported values are 'warn', or 'fail' (default). 
 --configure-on-demand          - Configures necessary projects only. Gradle will attempt to reduce configuration time for large multi-project builds.  [incubating]
@@ -141,16 +153,16 @@ __gradle-long-options() {
 --warning-mode                 - Specifies which mode of warnings to generate. Supported values are 'all', 'fail', 'summary' (default), or 'none'. 
 --watch-fs                     - Enables file system watching. Reuses file system data for subsequent builds. 
 --write-locks                  - Persists dependency resolution for locked configurations. Ignores existing locking information if it exists. 
---write-verification-metadata  - Generates checksums for dependencies used in the project. Accepts a comma-separated list."
-
-    COMPREPLY=( $(compgen -W "$args" -- "$cur") )
+--write-verification-metadata  - Generates checksums for dependencies used in the project. Accepts a comma-separated list.
+GRADLE_COMPLETION_LINES
 }
 
 __gradle-properties() {
     local cur
     _get_comp_words_by_ref -n : cur
 
-    local args="-Dgradle.user.home=                       - Specifies the Gradle user home directory. Default is ~/.gradle.
+    __gradle-complete-lines "$cur" <<'GRADLE_COMPLETION_LINES'
+-Dgradle.user.home=                       - Specifies the Gradle user home directory. Default is ~/.gradle.
 -Dorg.gradle.projectcachedir=             - Specifies the project-specific cache directory. Default is .gradle in the root project directory.
 -Dorg.gradle.continue=                    - Continues task execution after a task failure.
 -Dorg.gradle.continuous.quietperiod=      - 
@@ -207,16 +219,15 @@ __gradle-properties() {
 -Dorg.gradle.java.installations.fromEnv=  - 
 -Dorg.gradle.java.installations.auto-detect= - 
 -Dorg.gradle.java.installations.auto-download= - 
--Dorg.gradle.java.installations.idea-jdks-directory= -"
-    COMPREPLY=( $(compgen -W "$args" -- "$cur") )
-    return 0
+-Dorg.gradle.java.installations.idea-jdks-directory= -
+GRADLE_COMPLETION_LINES
 }
 
 __gradle-short-options() {
     local cur
     _get_comp_words_by_ref -n : cur
 
-    local args="\
+    __gradle-complete-lines "$cur" <<'GRADLE_COMPLETION_LINES'
 -a                             - Disables rebuilding of project dependencies. 
 -d                             - Sets log level to debug. Includes the normal stacktrace. 
 -F                             - Configures the dependency verification mode. Supported values are 'strict', 'lenient', or 'off'. 
@@ -235,9 +246,8 @@ __gradle-short-options() {
 -v                             - Print version info and exit. 
 -V                             - Print version info and continue. 
 -w                             - Sets the log level to warn. 
--x                             - Specifies a task to exclude from execution.\
-"
-    COMPREPLY=( $(compgen -W "$args" -- "$cur") )
+-x                             - Specifies a task to exclude from execution.
+GRADLE_COMPLETION_LINES
 }
 
 __gradle-tasks() {

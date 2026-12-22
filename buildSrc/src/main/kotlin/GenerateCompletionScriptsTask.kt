@@ -25,7 +25,6 @@ import org.gradle.launcher.cli.converter.WelcomeMessageBuildOptions
 import org.gradle.launcher.daemon.configuration.DaemonBuildOptions
 import org.gradle.launcher.daemon.toolchain.ToolchainBuildOptions
 import java.lang.reflect.Field
-import java.util.Locale
 
 /**
  * Gradle task that generates shell completion scripts for Bash and Zsh.
@@ -97,12 +96,11 @@ abstract class GenerateCompletionScriptsTask : DefaultTask() {
         val helpOptions = extractHelpOptions()
         logger.lifecycle("Successfully extracted ${helpOptions.size} help task options.")
 
-        val bashLongOpts = generateBashLongOpts(allCliOptions)
-        val bashShortOpts = getBashShortOpts(allCliOptions)
+        val bashCompletionScript =
+            BashCompletionScript.render(bashTemplate.asFile.get().readText(), allCliOptions.toList(), allPropertyNames)
         allCliOptions += allPropertyNames
         val zshMainOpts = generateZshMainOpts(allCliOptions)
         val zshSubcommandOpts = generateZshSubcommandOpts(allCliOptions)
-        val properties = generatePropertiesOpts(allPropertyNames)
         val zshWrapperOpts = generateZshTaskOpts(wrapperOptions)
         val zshTestOpts = generateZshTaskOpts(testOptions) + " \\\n                '(-)*:: :->task-or-option'"
         val zshInitOpts = generateZshTaskOpts(initOptions)
@@ -110,11 +108,6 @@ abstract class GenerateCompletionScriptsTask : DefaultTask() {
         val zshDependencyInsightOpts = generateZshTaskOpts(dependencyInsightOptions)
         val zshTasksOpts = generateZshTaskOpts(tasksOptions)
         val zshHelpOpts = generateZshTaskOpts(helpOptions)
-
-        val bashCompletionScript = bashTemplate.asFile.get().readText()
-            .replace("{{GENERATED_BASH_LONG_OPTIONS}}", bashLongOpts.trimEnd())
-            .replace("{{GENERATED_BASH_SHORT_OPTIONS}}", bashShortOpts.trimEnd())
-            .replace("{{GENERATED_GRADLE_PROPERTIES}}", properties.trimEnd())
 
         val zshCompletionScript = zshTemplate.asFile.get().readText()
             .replace("{{GENERATED_ZSH_MAIN_OPTIONS}}", zshMainOpts)
@@ -263,21 +256,6 @@ abstract class GenerateCompletionScriptsTask : DefaultTask() {
             description = "Causes the task to be re-run even if up-to-date."
         )
 
-    private fun generateBashLongOpts(options: List<CliOption>) =
-        options.filter { it.twoDashOption != null }
-            .sortedBy { it.twoDashOption }
-            .joinToString("\n") {
-                it.getSuggestionLine("--${it.twoDashOption}")
-            }
-
-
-    private fun getBashShortOpts(options: List<CliOption>) =
-        options.filter { it.oneDashOption != null }
-            .sortedBy { it.oneDashOption?.lowercase(Locale.getDefault()) }
-            .joinToString("\n") {
-                it.getSuggestionLine("-${it.oneDashOption}")
-            }
-
     private fun generateZshMainOpts(options: List<CliOption>) =
         options.sortedBy { it.twoDashOption ?: it.oneDashOption }
             .joinToString(" \\\n        ") { option ->
@@ -296,14 +274,6 @@ abstract class GenerateCompletionScriptsTask : DefaultTask() {
                 option.getOptionLine(includeArgumentExpected = false)
             }
     }
-
-    private fun generatePropertiesOpts(allPropertyNames: List<CliOption>) =
-        allPropertyNames
-            .filter { it.oneDashOption != null }
-            .joinToString("\n") {
-                val paddingOption = "-${it.oneDashOption!!.padEnd(40)}"
-                "$paddingOption - ${it.description?.lineSequence()?.first() ?: ""}"
-            }
 
     private fun extractWrapperOptions(): List<TaskOptionDescriptor> {
         return TaskOptionExtractor.extractTaskOptions("org.gradle.api.tasks.wrapper.Wrapper")
