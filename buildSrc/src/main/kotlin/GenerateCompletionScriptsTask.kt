@@ -155,7 +155,7 @@ abstract class GenerateCompletionScriptsTask : DefaultTask() {
                         val enabledOption = CliOption(
                             twoDashOption = optionDetails.longOption,
                             oneDashOption = optionDetails.shortOption,
-                            description = optionDetails.description.replace("\"", "'"),
+                            description = optionDetails.description,
                             incubating = optionDetails.isIncubating,
                             multipleOccurrencePossible = option is ListBuildOption<*>,
                             argumentExpected = isArgumentExpected(option, isDirectory, filePattern),
