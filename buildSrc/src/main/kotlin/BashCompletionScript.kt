@@ -4,7 +4,7 @@ import java.util.Locale
  * Renders the Bash completion script from its template.
  *
  * The template puts each list of options in a quoted heredoc, so Bash reads descriptions as plain text.
- * Each line starts with `-`, so none can end the heredoc.
+ * Each line starts with `-`, so none can end the heredoc. [render] fails for a line that starts with anything else.
  */
 object BashCompletionScript {
 
@@ -31,5 +31,13 @@ object BashCompletionScript {
                 "$paddingOption - ${it.description?.lineSequence()?.first() ?: ""}"
             }
 
-    private fun heredocBody(lines: List<String>) = lines.joinToString("\n").trimEnd()
+    private fun heredocBody(lines: List<String>): String {
+        val body = lines.joinToString("\n").trimEnd()
+        if (body.isNotEmpty()) {
+            body.lines().forEach {
+                require(it.startsWith("-")) { "A heredoc line must start with '-': '$it'" }
+            }
+        }
+        return body
+    }
 }

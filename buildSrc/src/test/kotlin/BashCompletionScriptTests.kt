@@ -40,6 +40,17 @@ class BashCompletionScriptTests {
         }
     }
 
+    @Test
+    fun `render fails for a line that could end the heredoc`() {
+        val option = CliOption(twoDashOption = "long\nGRADLE_COMPLETION_LINES", description = "description")
+
+        val failure = Assertions.assertThrows(IllegalArgumentException::class.java) {
+            BashCompletionScript.render(template, cliOptions = listOf(option), propertyOptions = listOf())
+        }
+
+        Assertions.assertTrue(failure.message!!.contains("GRADLE_COMPLETION_LINES"), failure.message)
+    }
+
     private class Completion(val replies: List<String>, val stderr: String)
 
     /** Sources [script] in [bash] and returns what `_gradle` offers for [word]. */
