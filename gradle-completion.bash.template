@@ -75,32 +75,42 @@ __gradle-generate-script-cache() {
     fi
 }
 
+# Sets COMPREPLY to the lines of stdin that start with $1.
+# Callers pass the lines in a quoted heredoc, so bash expands nothing in them.
+__gradle-complete-lines() {
+    local line
+    COMPREPLY=()
+    while IFS= read -r line; do
+        [[ "$line" == "$1"* ]] && COMPREPLY+=( "$line" )
+    done
+    return 0
+}
+
 __gradle-long-options() {
     local cur
     _get_comp_words_by_ref -n : cur
 
-    local args="{{GENERATED_BASH_LONG_OPTIONS}}"
-
-    COMPREPLY=( $(compgen -W "$args" -- "$cur") )
+    __gradle-complete-lines "$cur" <<'GRADLE_COMPLETION_LINES'
+{{GENERATED_BASH_LONG_OPTIONS}}
+GRADLE_COMPLETION_LINES
 }
 
 __gradle-properties() {
     local cur
     _get_comp_words_by_ref -n : cur
 
-    local args="{{GENERATED_GRADLE_PROPERTIES}}"
-    COMPREPLY=( $(compgen -W "$args" -- "$cur") )
-    return 0
+    __gradle-complete-lines "$cur" <<'GRADLE_COMPLETION_LINES'
+{{GENERATED_GRADLE_PROPERTIES}}
+GRADLE_COMPLETION_LINES
 }
 
 __gradle-short-options() {
     local cur
     _get_comp_words_by_ref -n : cur
 
-    local args="\
-{{GENERATED_BASH_SHORT_OPTIONS}}\
-"
-    COMPREPLY=( $(compgen -W "$args" -- "$cur") )
+    __gradle-complete-lines "$cur" <<'GRADLE_COMPLETION_LINES'
+{{GENERATED_BASH_SHORT_OPTIONS}}
+GRADLE_COMPLETION_LINES
 }
 
 __gradle-tasks() {

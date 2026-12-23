@@ -127,6 +127,25 @@ assert_completion_not_empty() {
     fi
 }
 
+# Runs _gradle for "cur" and checks that it prints nothing to stderr
+# Usage: assert_completion_silent "test name" "cur"
+assert_completion_silent() {
+    local test_name="$1"
+    local errors
+
+    run_completion "$2" "gradle" 2>"$TEST_TMPDIR/stderr"
+    errors="$(cat "$TEST_TMPDIR/stderr")"
+
+    if [[ -z "$errors" ]]; then
+        echo -e "${GREEN}✓${NC} $test_name"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        echo -e "${RED}✗${NC} $test_name"
+        echo "  stderr: $errors"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+}
+
 assert_no_injection() {
     local test_name="$1"
     local prefix="$2"
@@ -185,18 +204,21 @@ main() {
     assert_completion_not_empty "double-dash returns long options"
     assert_completion_contains "help option available" "--help"
     assert_completion_contains "stacktrace option available" "--stacktrace"
+    assert_completion_silent "long options print no error" "--"
 
     echo ""
     echo "Test Group: Short Options"
     echo "---"
     run_completion "-" "gradle"
     assert_completion_not_empty "single-dash returns short options"
+    assert_completion_silent "short options print no error" "-"
 
     echo ""
     echo "Test Group: Properties"
     echo "---"
     run_completion "-D" "gradle"
     assert_completion_not_empty "-D prefix returns properties"
+    assert_completion_silent "properties print no error" "-D"
 
     echo ""
     echo "Test Group: Security - Description Injection (No Side Effects)"
