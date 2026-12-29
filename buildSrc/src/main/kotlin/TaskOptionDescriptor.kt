@@ -18,7 +18,7 @@ data class TaskOptionDescriptor(
 ) {
     fun getTaskOptionCompletionLine(): CharSequence {
         val optionName = "--${optionName}"
-        val escapedDescription = description.replace("[", "\\[").replace("]", "\\]")
+        val escapedDescription = escapeZshDescription(description)
 
         val equalsSuffix = if (requiresArgument) "=" else ""
 

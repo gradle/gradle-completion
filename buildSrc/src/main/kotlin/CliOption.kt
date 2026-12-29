@@ -115,10 +115,10 @@ data class CliOption(
     }
 
     /**
-     * Returns the description with brackets replaced (for Zsh compatibility).
+     * Returns the first line of the description, escaped for a Zsh `_arguments` spec.
      */
     fun getZshCompatibleDescription() =
-        description?.lineSequence()?.first()?.replace("[", "(")?.replace("]", ")") ?: ""
+        escapeZshDescription(description?.lineSequence()?.first() ?: "")
 
     /**
      * Returns the formatted string of mutually exclusive options.

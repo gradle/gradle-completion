@@ -23,6 +23,12 @@ tasks.withType<Test>().configureEach {
     inputs.file(layout.settingsDirectory.file("../gradle-completion.bash"))
         .withPropertyName("bashScript")
         .withPathSensitivity(PathSensitivity.NONE)
+    inputs.file(layout.settingsDirectory.file("../_gradle.template"))
+        .withPropertyName("zshTemplate")
+        .withPathSensitivity(PathSensitivity.NONE)
+    inputs.file(layout.settingsDirectory.file("../_gradle"))
+        .withPropertyName("zshScript")
+        .withPathSensitivity(PathSensitivity.NONE)
     testLogging {
         events("passed", "skipped", "failed")
         showStandardStreams = true
