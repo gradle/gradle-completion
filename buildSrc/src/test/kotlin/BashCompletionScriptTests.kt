@@ -14,7 +14,8 @@ class BashCompletionScriptTests {
     @Test
     fun `bash returns descriptions with shell syntax unchanged`() {
         val marker = File(tempDir, "evaluated")
-        val description = "Implies `touch $marker`, \$(touch $marker), \${HOME}, C:\\dir\\, 'single' and \"double\"."
+        val description = """Implies `touch $marker`, ${'$'}(touch $marker), ${'$'}{HOME}, """ +
+            """C:\dir\, 'single' and "double"."""
         val script = File(tempDir, "gradle-completion.bash")
         script.writeText(
             BashCompletionScript.render(
