@@ -96,14 +96,21 @@ data class CliOption(
         val argumentPart = generateArgumentPart(includeArgumentExpected = includeArgumentExpected)
 
         val commonPostfix = "[${description}${incubatingText}]${argumentPart}"
-        val commonPrefix = "${multiplePrefix}${mutex}"
+        // Quote the exclusion group: Zsh globs an unquoted (...), which aborts the completion
+        // (NOMATCH) or silently drops the option (nullglob, in the completion widget).
+        // _arguments wants the group before the repeatable marker: (--bar)*--foo[...].
+        val quotedMutex = if (mutex.isNotEmpty()) "'${mutex}'" else ""
+        val repeatMarker = if (multipleOccurrencePossible) "*" else ""
 
         return when {
             optStr.contains("{") ->
-                "${commonPrefix}${optStr}'$commonPostfix'"
+                "${quotedMutex}${multiplePrefix}${optStr}'$commonPostfix'"
+
+            mutex.isNotEmpty() ->
+                "'${mutex}${repeatMarker}${optStr}$commonPostfix'"
 
             else ->
-                "${commonPrefix}'${optStr}$commonPostfix'"
+                "${multiplePrefix}'${optStr}$commonPostfix'"
         }
     }
 
