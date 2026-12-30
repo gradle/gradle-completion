@@ -24,7 +24,7 @@ class BashCompletionScriptTests {
             )
         )
 
-        bashExecutables().forEach { bash ->
+        forAllBashExecutables { bash ->
             listOf("--long", "-s", "-Dorg.gradle.prop=").forEach { word ->
                 val result = complete(bash, script, word)
 

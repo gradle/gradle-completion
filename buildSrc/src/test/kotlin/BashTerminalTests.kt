@@ -20,7 +20,7 @@ class BashTerminalTests {
     fun `bash lists options with shell syntax in descriptions unchanged`() {
         val script = renderTemplate()
 
-        bashExecutables().forEach { bash ->
+        forAllBashExecutables { bash ->
             listOf(
                 "gradle --plain" to listOf("--plain-one", "--plain-two"),
                 "gradle -s" to listOf("-sa", "-sb"),
@@ -44,7 +44,7 @@ class BashTerminalTests {
     fun `bash inserts a single match without its description`() {
         val script = renderTemplate()
 
-        bashExecutables().forEach { bash ->
+        forAllBashExecutables { bash ->
             listOf(
                 "gradle --sing" to "gradle --single",
                 "gradle -Dorg.gradle.sing" to "gradle -Dorg.gradle.single="
@@ -64,7 +64,7 @@ class BashTerminalTests {
     fun `bash completes options from the checked-in script without an error`() {
         val script = File("../gradle-completion.bash").canonicalFile
 
-        bashExecutables().forEach { bash ->
+        forAllBashExecutables { bash ->
             listOf(
                 "gradle --build" to "--build-cache",
                 "gradle --isolated" to "--isolated-projects"
