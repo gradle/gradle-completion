@@ -40,7 +40,10 @@ class CliOptionTests {
             multipleOccurrencePossible = true,
             mutuallyExclusiveWith = mutableListOf("--bar")
         )
-        Assertions.assertEquals("'(--bar)'\\*{-f,--foo}'[Foo desc]'", option.getOptionLine(includeArgumentExpected = false))
+        Assertions.assertEquals(
+            "'(--bar)'\\*{-f,--foo}'[Foo desc]'",
+            option.getOptionLine(includeArgumentExpected = false)
+        )
     }
 
     @Test
@@ -67,7 +70,10 @@ class CliOptionTests {
             description = "B",
             mutuallyExclusiveWith = mutableListOf("--no-build-cache")
         )
-        Assertions.assertEquals("'(--no-build-cache)--build-cache[B]'", option.getOptionLine(includeArgumentExpected = false))
+        Assertions.assertEquals(
+            "'(--no-build-cache)--build-cache[B]'",
+            option.getOptionLine(includeArgumentExpected = false)
+        )
     }
 
     @Test
