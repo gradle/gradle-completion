@@ -13,7 +13,7 @@ class BashTerminalTests {
 
     // The shell syntax stands outside of quotes, because `compgen -W` expands nothing inside '…'.
     private val description by lazy {
-        "Runs `touch $marker`, \$(touch $marker), \${HOME}, * [a] b: C:\\dir\\, 'one' and \"two\"."
+        """Runs `touch $marker`, ${'$'}(touch $marker), ${'$'}{HOME}, * [a] b: C:\dir\, 'one' and "two"."""
     }
 
     @Test
