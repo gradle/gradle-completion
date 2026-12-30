@@ -90,9 +90,4 @@ class BashCompletionScriptTests {
         Assertions.assertTrue(process.waitFor(30, TimeUnit.SECONDS), "$bash finishes")
         return Completion(stdout.readLines().filter { it.isNotEmpty() }, stderr.readText())
     }
-
-    private fun bashExecutables() =
-        listOf("/bin/bash", "/opt/homebrew/bin/bash", "/usr/local/bin/bash", "/usr/bin/bash")
-            .filter { File(it).canExecute() }
-            .also { Assertions.assertTrue(it.isNotEmpty(), "bash is installed") }
 }
