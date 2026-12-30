@@ -17,7 +17,7 @@ class CliOptionTests {
     @Test
     fun `escapes brackets`() {
         val option = CliOption(twoDashOption = "test", description = "Test [with] brackets")
-        Assertions.assertEquals("Test (with) brackets", option.getZshCompatibleDescription())
+        Assertions.assertEquals("Test \\[with\\] brackets", option.getZshCompatibleDescription())
     }
 
     @Test
