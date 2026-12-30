@@ -96,21 +96,21 @@ data class CliOption(
         val argumentPart = generateArgumentPart(includeArgumentExpected = includeArgumentExpected)
 
         val commonPostfix = "[${description}${incubatingText}]${argumentPart}"
-        // An unquoted exclusion group is subject to filename generation in Zsh:
-        // under the default NOMATCH option the spec aborts the completion, and
-        // inside the completion widget (nullglob) it is silently dropped. Quote
-        // the group, as Zsh's own completion functions do. The repeatable marker
-        // (\*) must stay outside the quotes so the spec word starts with a bare
-        // asterisk, which is what _arguments documents.
+        // Quote the exclusion group: Zsh globs an unquoted (...), which aborts the completion
+        // (NOMATCH) or silently drops the option (nullglob, in the completion widget).
+        // _arguments wants the group before the repeatable marker: (--bar)*--foo[...].
         val quotedMutex = if (mutex.isNotEmpty()) "'${mutex}'" else ""
+        val repeatMarker = if (multipleOccurrencePossible) "*" else ""
 
         return when {
             optStr.contains("{") ->
-                "${multiplePrefix}$quotedMutex${optStr}'$commonPostfix'"
+                "${quotedMutex}${multiplePrefix}${optStr}'$commonPostfix'"
+
+            mutex.isNotEmpty() ->
+                "'${mutex}${repeatMarker}${optStr}$commonPostfix'"
 
             else ->
-                if (mutex.isNotEmpty()) "'${mutex}${optStr}$commonPostfix'"
-                else "${multiplePrefix}'${optStr}$commonPostfix'"
+                "${multiplePrefix}'${optStr}$commonPostfix'"
         }
     }
 
